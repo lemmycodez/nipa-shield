@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIPA Student Database - Admin System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        
+        body {
+            background: #0A0A0A;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #00FF41, #00CC34);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #0A0A0A;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #0A0A0A;
+            opacity: 0.8;
+        }
+        
+        /* Stats Cards */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #1A1A1A;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #00FF41;
+        }
+        
+        .stat-label {
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* Add Student Form */
+        .add-student-form {
+            background: #1A1A1A;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #00FF41;
+        }
+        
+        .form-title {
+            color: #00FF41;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 10px;
+            background: #2A2A2A;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #00FF41;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #00FF41;
+            color: #0A0A0A;
+        }
+        
+        .btn-danger {
+            background: #FF0000;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #333;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Students Table */
+        .students-table {
+            background: #1A1A1A;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #2A2A2A;
+            padding: 15px;
+            text-align: left;
+            color: #00FF41;
+            font-weight: bold;
+            border-bottom: 1px solid #444;
+        }
+        
+        td {
+            padding: 12px 15px;
+            color: #DDD;
+            border-bottom: 1px solid #333;
+        }
+        
+        tr:hover {
+            background: #252525;
+        }
+        
+        .delete-btn {
+            background: #FF0000;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .delete-btn:hover {
+            background: #CC0000;
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 10px;
+            background: #2A2A2A;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #888;
+        }
+        
+        .tab.active {
+            background: #00FF41;
+            color: #0A0A0A;
+            border-color: #00FF41;
+        }
+        
+        .sync-status {
+            background: #1A3A1A;
+            border: 1px solid #00FF41;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sync-status span {
+            color: #00FF41;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎓 NIPA STUDENT DATABASE</h1>
+            <p>Official Student Records Management System</p>
+        </div>
+
+
+        <button class="btn btn-primary" onclick="forceSync()" style="margin-left:10px;">🔄 Force Sync to App</button>
+        
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalStudents">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeStudents">0</div>
+                <div class="stat-label">Active Accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingSync">0</div>
+                <div class="stat-label">Pending Sync</div>
+            </div>
+        </div>
+        
+        <!-- Sync Status -->
+        <div class="sync-status">
+            <span>🔄 Database Status: </span>
+            <span id="syncStatus" style="color:#00FF41;">● CONNECTED</span>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('add')">➕ Add Student</div>
+            <div class="tab" onclick="showTab('list')">📋 Student List</div>
+            <div class="tab" onclick="showTab('import')">📥 Import Students</div>
+        </div>
+        
+        <!-- Add Student Tab -->
+        <div id="addTab" class="tab-content">
+            <div class="add-student-form">
+                <div class="form-title">➕ Add New Student</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>🎓 STUDENT NUMBER *</label>
+                        <input type="text" id="studentNumber" placeholder="Example: NIPA2024001">
+                    </div>
+                    <div class="form-group">
+                        <label>📧 STUDENT EMAIL *</label>
+                        <input type="email" id="studentEmail" placeholder="NIPA2024001@nipa.ac.zm">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 FULL NAME *</label>
+                        <input type="text" id="studentName" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label>📞 PHONE NUMBER</label>
+                        <input type="tel" id="studentPhone" placeholder="+260 97 123 4567">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📚 COURSE/PROGRAM</label>
+                        <select id="studentCourse">
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Business Administration">Business Administration</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Nursing">Nursing</option>
+                            <option value="Education">Education</option>
+                            <option value="Accounting">Accounting</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📅 YEAR OF STUDY</label>
+                        <select id="studentYear">
+                            <option value="1">Year 1</option>
+                            <option value="2">Year 2</option>
+                            <option value="3">Year 3</option>
+                            <option value="4">Year 4</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addStudent()">➕ Add Student to Database</button>
+            </div>
+        </div>
+        
+        <!-- Student List Tab -->
+        <div id="listTab" class="tab-content" style="display:none;">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name, student number, or email..." onkeyup="searchStudents()">
+                <button class="btn btn-secondary" onclick="exportToCSV()">📎 Export CSV</button>
+            </div>
+            <div class="students-table">
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Student Number</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align:center;">Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Import Tab -->
+        <div id="importTab" class="tab-content" style="display:none;">
+            <div class="add-student-form">
+                <div class="form-title">📥 Bulk Import Students</div>
+                <p style="color:#888; margin-bottom:15px;">Paste CSV data (Format: Student Number, Email, Name, Phone, Course, Year)</p>
+                <textarea id="csvData" rows="8" class="form-group" style="width:100%; padding:10px; background:#2A2A2A; border:1px solid #444; border-radius:8px; color:white;" placeholder="Example:
+NIPA2024001,NIPA2024001@nipa.ac.zm,John Student,+260 97 123 4567,Computer Science,1
+NIPA2024002,NIPA2024002@nipa.ac.zm,Mary Joseph,+260 97 765 4321,Business Administration,2"></textarea>
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="btn btn-primary" onclick="importStudents()">📥 Import Students</button>
+                    <button class="btn btn-secondary" onclick="downloadTemplate()">📎 Download CSV Template</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script>
+        // ==================== STUDENT DATABASE ====================
+        
+        // Load students from localStorage
+        let students = [];
+        
+        function loadStudents() {
+            const saved = localStorage.getItem('nipa_student_database');
+            if (saved) {
+                students = JSON.parse(saved);
+            } else {
+                // Default sample students
+                students = [
+                    { id: '1', studentNumber: 'NIPA2024001', email: 'NIPA2024001@nipa.ac.zm', name: 'John Student', phone: '+260 97 123 4567', course: 'Computer Science', year: '3', active: true, createdAt: new Date().toISOString() },
+                    { id: '2', studentNumber: 'NIPA2024002', email: 'NIPA2024002@nipa.ac.zm', name: 'Mary Joseph', phone: '+260 97 765 4321', course: 'Business Administration', year: '2', active: true, createdAt: new Date().toISOString() },
+                    { id: '3', studentNumber: 'NIPA2024003', email: 'NIPA2024003@nipa.ac.zm', name: 'Peter Banda', phone: '+260 97 111 2222', course: 'Engineering', year: '4', active: true, createdAt: new Date().toISOString() },
+                    { id: '4', studentNumber: 'NIPA2024004', email: 'NIPA2024004@nipa.ac.zm', name: 'Alice Phiri', phone: '+260 97 333 4444', course: 'Nursing', year: '2', active: true, createdAt: new Date().toISOString() },
+                    { id: '5', studentNumber: 'NIPA2024005', email: 'NIPA2024005@nipa.ac.zm', name: 'David Mwila', phone: '+260 97 555 6666', course: 'Computer Science', year: '1', active: true, createdAt: new Date().toISOString() }
+                ];
+                saveStudents();
+            }
+            updateStats();
+            renderStudents();
+        }
+        
+        function saveStudents() {
+    localStorage.setItem('nipa_student_database', JSON.stringify(students));
+    // Also sync to window for main app to access
+    window.NIPA_STUDENT_DATABASE = students;
+    updateStats();
+}
+        
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('activeStudents').textContent = students.filter(s => s.active).length;
+        }
+        
+        function addStudent() {
+            const studentNumber = document.getElementById('studentNumber').value.trim();
+            const email = document.getElementById('studentEmail').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const phone = document.getElementById('studentPhone').value.trim();
+            const course = document.getElementById('studentCourse').value;
+            const year = document.getElementById('studentYear').value;
+            
+            if (!studentNumber || !email || !name) {
+                alert('Please fill in Student Number, Email, and Name');
+                return;
+            }
+            
+            // Check if student already exists
+            if (students.find(s => s.studentNumber === studentNumber)) {
+                alert('Student number already exists!');
+                return;
+            }
+            
+            if (students.find(s => s.email === email)) {
+                alert('Email already exists!');
+                return;
+            }
+            
+            const newStudent = {
+                id: Date.now().toString(),
+                studentNumber: studentNumber,
+                email: email,
+                name: name,
+                phone: phone || '',
+                course: course,
+                year: year,
+                active: true,
+                createdAt: new Date().toISOString()
+            };
+            
+            students.push(newStudent);
+            saveStudents();
+            renderStudents();
+            
+            // Clear form
+            document.getElementById('studentNumber').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPhone').value = '';
+            
+            alert(`✅ Student ${name} added successfully!`);
+            showTab('list');
+        }
+        
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student? This cannot be undone.')) {
+                students = students.filter(s => s.id !== id);
+                saveStudents();
+                renderStudents();
+                alert('Student deleted successfully!');
+            }
+        }
+        
+        function renderStudents() {
+            const tbody = document.getElementById('studentsTableBody');
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            
+            let filteredStudents = students;
+            if (searchTerm) {
+                filteredStudents = students.filter(s => 
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    s.studentNumber.toLowerCase().includes(searchTerm) ||
+                    s.email.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No students found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filteredStudents.map(student => `
+                <tr>
+                    <td><strong>${student.studentNumber}</strong></td>
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td>${student.course}</td>
+                    <td>Year ${student.year}</td>
+                    <td>${student.phone || '-'}</td>
+                    <td><button class="delete-btn" onclick="deleteStudent('${student.id}')">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function searchStudents() {
+            renderStudents();
+        }
+        
+        function exportToCSV() {
+            let csv = "Student Number,Email,Name,Phone,Course,Year\n";
+            students.forEach(s => {
+                csv += `${s.studentNumber},${s.email},${s.name},${s.phone || ''},${s.course},${s.year}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nipa_students.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function importStudents() {
+            const csvData = document.getElementById('csvData').value;
+            const lines = csvData.trim().split('\n');
+            let added = 0;
+            let skipped = 0;
+            
+            for (let line of lines) {
+                const parts = line.split(',');
+                if (parts.length >= 3) {
+                    const studentNumber = parts[0].trim();
+                    const email = parts[1].trim();
+                    const name = parts[2].trim();
+                    const phone = parts[3]?.trim() || '';
+                    const course = parts[4]?.trim() || 'Computer Science';
+                    const year = parts[5]?.trim() || '1';
+                    
+                    if (!students.find(s => s.studentNumber === studentNumber) && 
+                        !students.find(s => s.email === email)) {
+                        students.push({
+                            id: Date.now().toString() + Math.random(),
+                            studentNumber: studentNumber,
+                            email: email,
+                            name: name,
+                            phone: phone,
+                            course: course,
+                            year: year,
+                            active: true,
+                            createdAt: new Date().toISOString()
+                        });
+                        added++;
+                    } else {
+                        skipped++;
+                    }
+                }
+            }
+            
+            saveStudents();
+            renderStudents();
+            alert(`✅ Import complete!\nAdded: ${added} students\nSkipped: ${skipped} duplicates`);
+            document.getElementById('csvData').value = '';
+            showTab('list');
+        }
+        
+        function downloadTemplate() {
+            const template = "NIPA2024001,NIPA2024001@nipa.ac.zm,John Student,+260 97 123 4567,Computer Science,1\nNIPA2024002,NIPA2024002@nipa.ac.zm,Mary Joseph,+260 97 765 4321,Business Administration,2";
+            const blob = new Blob([template], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nipa_students_template.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function showTab(tabName) {
+            document.getElementById('addTab').style.display = tabName === 'add' ? 'block' : 'none';
+            document.getElementById('listTab').style.display = tabName === 'list' ? 'block' : 'none';
+            document.getElementById('importTab').style.display = tabName === 'import' ? 'block' : 'none';
+            
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            if (tabName === 'add') document.querySelector('.tabs .tab:nth-child(1)').classList.add('active');
+            if (tabName === 'list') document.querySelector('.tabs .tab:nth-child(2)').classList.add('active');
+            if (tabName === 'import') document.querySelector('.tabs .tab:nth-child(3)').classList.add('active');
+            
+            if (tabName === 'list') renderStudents();
+        }
+        
+        // Sync with main app (make data available to NIPA-SHIELD)
+        function syncWithMainApp() {
+            window.NIPA_STUDENT_DATABASE = students;
+            console.log('✅ Student database synced! Total students:', students.length);
+        }
+        
+
+        function forceSync() {
+    localStorage.setItem('nipa_student_database', JSON.stringify(students));
+    window.NIPA_STUDENT_DATABASE = students;
+    alert(`✅ Synced ${students.length} students to main app!`);
+    console.log("Synced students:", students);
+}
+        // Initialize
+        loadStudents();
+        setInterval(syncWithMainApp, 1000);
+    </script>
+</body>
+</html>
